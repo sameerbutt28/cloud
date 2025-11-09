@@ -1,14 +1,26 @@
-import './App.css';
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import Home from "./pages/Home";
+import Upload from "./pages/Upload";
+import Feed from "./pages/Feed";
+import "./App.css";
 
 function App() {
   return (
-    <div className="app-container">
-      <header className="header">
-        <h1>Welcome to My Cloud Media Project ☁️</h1>
-        <p> I am going to make a new project for my Cloud subject in Masters from UK. </p>
-        <button className="start-btn">Get Started</button>
-      </header>
-    </div>
+    <Router>
+      <div className="app-container">
+        <Navbar />
+        <main>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/upload" element={<Upload />} />
+            <Route path="/feed" element={<Feed />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
+    </Router>
   );
 }
 

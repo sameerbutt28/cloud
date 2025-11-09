@@ -1,0 +1,17 @@
+.home-container {
+  text-align: center;
+  padding: 50px;
+}
+
+.upload-btn {
+  padding: 10px 20px;
+  background-color: #2980b9;
+  border: none;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.upload-btn:hover {
+  background-color: #3498db;
+}
