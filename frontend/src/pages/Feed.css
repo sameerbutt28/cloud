@@ -1,0 +1,22 @@
+.feed-container {
+  padding: 30px;
+  text-align: center;
+}
+
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.feed-item {
+  border: 1px solid #ccc;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.feed-item img {
+  width: 100%;
+  border-radius: 8px;
+}

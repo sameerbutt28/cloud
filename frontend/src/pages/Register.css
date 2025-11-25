@@ -1,0 +1,27 @@
+.register-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 80vh;
+}
+
+.register-container form {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+}
+
+.register-container input,
+.register-container select {
+  margin: 10px 0;
+  padding: 10px;
+}
+
+.register-container button {
+  background-color: #61dafb;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 5px;
+}

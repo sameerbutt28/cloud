@@ -1,0 +1,26 @@
+/* .upload-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px;
+}
+
+.upload-container form {
+  display: flex;
+  flex-direction: column;
+  width: 350px;
+}
+
+.upload-container input,
+.upload-container textarea {
+  margin: 10px 0;
+  padding: 10px;
+}
+
+.upload-container button {
+  background-color: #61dafb;
+  border: none;
+  padding: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+} */
