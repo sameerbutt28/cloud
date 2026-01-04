@@ -1,27 +1,96 @@
-.role-container {
+/* Full page background */
+.role-page {
+  min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  height: 80vh;
+  align-items: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #0f172a, #1d4ed8); 
+
+}
+
+/* Card */
+.role-card {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 16px;
+  padding: 40px 32px;
   text-align: center;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-.role-buttons {
-  margin-top: 20px;
+/* Title */
+.role-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 12px;
 }
 
-.btn {
-  background-color: #61dafb;
-  border: none;
-  color: #20232a;
-  padding: 10px 20px;
-  margin: 10px;
+/* Subtitle */
+.role-subtitle {
+  font-size: 15px;
+  color: #475569;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+
+/* Buttons container */
+.role-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.role-btn {
+  min-width: 160px;
+  padding: 14px 22px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
   text-decoration: none;
-  border-radius: 5px;
-  font-size: 16px;
+  transition: transform 0.08s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
-.btn:hover {
-  background-color: #21a1f1;
+/* Primary button */
+.role-btn.primary {
+  background: #2563eb;
+  color: white;
+  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+}
+
+.role-btn.primary:hover {
+  opacity: 0.95;
+}
+
+/* Secondary button */
+.role-btn.secondary {
+  background: #e5e7eb;
+  color: #0f172a;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.role-btn.secondary:hover {
+  background: #d1d5db;
+}
+
+/* Button active effect */
+.role-btn:active {
+  transform: translateY(2px);
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .role-title {
+    font-size: 26px;
+  }
+
+  .role-card {
+    padding: 32px 24px;
+  }
 }

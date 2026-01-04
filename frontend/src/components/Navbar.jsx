@@ -1,7 +1,16 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { getUser, logout } from "../utils/auth";
 import "./Navbar.css";
 
-function Navbar() {
+export default function Navbar() {
+  const navigate = useNavigate();
+  const user = getUser();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
+
   return (
     <nav className="navbar">
       <div className="navbar-left">
@@ -9,14 +18,34 @@ function Navbar() {
       </div>
 
       <ul className="navbar-links">
-        <li><Link to="/">Home</Link></li>
-        <li><Link to="/feed">Feed</Link></li>
-        <li><Link to="/creator">Creator Dashboard</Link></li>
-        <li><Link to="/login">Login</Link></li>
-        <li><Link to="/register">Register</Link></li>
+        {/* If NOT logged in */}
+        {!user && (
+          <>
+            <li><Link to="/">Home</Link></li>
+            <li><Link to="/login">Login</Link></li>
+            <li><Link to="/register">Register</Link></li>
+          </>
+        )}
+
+        {/* If logged in */}
+        {user && (
+          <>
+            {/* Role based link */}
+            {user.role === "creator" ? (
+              <li><Link to="/creator">Creator Dashboard</Link></li>
+            ) : (
+              <li><Link to="/feed">Feed</Link></li>
+            )}
+
+            {/* <li><Link to="/profile">Profile</Link></li> */}
+            <li>
+              <button className="logout-btn" onClick={handleLogout}>
+                Logout
+              </button>
+            </li>
+          </>
+        )}
       </ul>
     </nav>
   );
 }
-
-export default Navbar;
