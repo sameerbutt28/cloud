@@ -1,127 +1,111 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { API_BASE } from "../utils/api";
 import "./Feed.css";
 
 export default function Feed() {
-  const initialPosts = [
-    {
-      id: 1,
-      title: "Sunset View",
-      caption: "Beautiful sunset today 🌅",
-      image: "https://images.unsplash.com/photo-1501973801540-537f08ccae7b",
-      likes: 0,
-      liked: false,
-      comments: []
-    },
-    {
-      id: 2,
-      title: "Coffee Time",
-      caption: "Morning vibes ☕",
-      image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93",
-      likes: 0,
-      liked: false,
-      comments: []
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [commentText, setCommentText] = useState({}); // {postId: "text"}
+
+  const token = localStorage.getItem("token");
+
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${API_BASE}/api/posts`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (res.ok) setPosts(data);
+    } finally {
+      setLoading(false);
     }
-  ];
-
-  const [posts, setPosts] = useState(initialPosts);
-
-  // LIKE BUTTON HANDLER
-  const handleLike = (id) => {
-    setPosts(
-      posts.map((post) =>
-        post.id === id
-          ? {
-              ...post,
-              likes: post.liked ? post.likes - 1 : post.likes + 1,
-              liked: !post.liked,
-            }
-          : post
-      )
-    );
   };
 
-  // COMMENT HANDLER
-  const handleComment = (id, commentText) => {
-    if (!commentText.trim()) return;
+  useEffect(() => {
+    fetchPosts();
+    // eslint-disable-next-line
+  }, []);
 
-    setPosts(
-      posts.map((post) =>
-        post.id === id
-          ? {
-              ...post,
-              comments: [...post.comments, commentText],
-            }
-          : post
-      )
-    );
+  const likePost = async (id) => {
+    await fetch(`${API_BASE}/api/posts/${id}/like`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    fetchPosts();
   };
+
+  const addComment = async (id) => {
+    const text = (commentText[id] || "").trim();
+    if (!text) return;
+
+    await fetch(`${API_BASE}/api/posts/${id}/comment`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ text }),
+    });
+
+    setCommentText((p) => ({ ...p, [id]: "" }));
+    fetchPosts();
+  };
+
+  if (loading) return <div className="feed-wrap">Loading feed...</div>;
 
   return (
-    <div className="feed-container">
-      <h2 className="feed-title">Explore</h2>
+    <div className="feed-wrap">
+      <h2 className="feed-title">Feed</h2>
 
-      <div className="feed-grid">
-        {posts.map((post) => (
-          <FeedCard
-            key={post.id}
-            post={post}
-            onLike={() => handleLike(post.id)}
-            onComment={(text) => handleComment(post.id, text)}
-          />
+      <div className="feed-list">
+        {posts.map((p) => (
+          <div className="post-card" key={p._id}>
+            <div className="post-head">
+              <div>
+                <div className="post-title">{p.title || "Untitled"}</div>
+                <div className="post-meta">
+                  by <b>{p.creator?.name || "Creator"}</b>
+                  {p.location ? ` • ${p.location}` : ""}
+                </div>
+              </div>
+              <button className="like-btn" onClick={() => likePost(p._id)}>
+                ❤️ Like ({p.likes?.length || 0})
+              </button>
+            </div>
+
+            {p.mediaType === "image" ? (
+              <img className="post-media" src={`${API_BASE}${p.mediaUrl}`} alt={p.title} />
+            ) : (
+              <video className="post-media" controls src={`${API_BASE}${p.mediaUrl}`} />
+            )}
+
+            {p.caption && <p className="post-caption">{p.caption}</p>}
+
+            <div className="comments">
+              <div className="comments-title">Comments</div>
+
+              {p.comments?.length ? (
+                p.comments.map((c) => (
+                  <div className="comment" key={c._id}>
+                    <b>{c.userName}:</b> {c.text}
+                  </div>
+                ))
+              ) : (
+                <div className="no-comments">No comments yet</div>
+              )}
+
+              <div className="comment-box">
+                <input
+                  value={commentText[p._id] || ""}
+                  onChange={(e) => setCommentText((prev) => ({ ...prev, [p._id]: e.target.value }))}
+                  placeholder="Write a comment..."
+                />
+                <button onClick={() => addComment(p._id)}>Post</button>
+              </div>
+            </div>
+          </div>
         ))}
-      </div>
-    </div>
-  );
-}
-
-// FEED CARD COMPONENT
-function FeedCard({ post, onLike, onComment }) {
-  const [commentInput, setCommentInput] = useState("");
-
-  return (
-    <div className="feed-card">
-      <img src={post.image} alt={post.title} className="feed-img" />
-
-      <div className="feed-info">
-        <h3>{post.title}</h3>
-        <p>{post.caption}</p>
-
-        {/* LIKE BUTTON */}
-        <button
-          className={`like-btn ${post.liked ? "liked" : ""}`}
-          onClick={onLike}
-        >
-          ❤️ {post.likes}
-        </button>
-
-        {/* COMMENT SECTION */}
-        <div className="comment-section">
-          <input
-            type="text"
-            placeholder="Write a comment..."
-            className="comment-input"
-            value={commentInput}
-            onChange={(e) => setCommentInput(e.target.value)}
-          />
-          <button
-            className="comment-btn"
-            onClick={() => {
-              onComment(commentInput);
-              setCommentInput("");
-            }}
-          >
-            Comment
-          </button>
-        </div>
-
-        {/* SHOW COMMENTS */}
-        <div className="comments-list">
-          {post.comments.map((c, index) => (
-            <p key={index} className="comment">
-              💬 {c}
-            </p>
-          ))}
-        </div>
       </div>
     </div>
   );
