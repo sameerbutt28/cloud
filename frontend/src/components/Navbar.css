@@ -1,18 +1,28 @@
-/* ===== Navbar container ===== */
+/* ===== Main navbar ===== */
 .navbar {
+  width: 100%;
   height: 64px;
   background: linear-gradient(135deg, #0f172a, #1e40af);
-  color: white;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  display: flex;
+  justify-content: center;
+  /* position: sticky; */
+  /* top: 0; */
+  z-index: 1000;
+}
+
+/* ===== Inner wrapper ===== */
+.navbar-inner {
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 32px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  padding: 0 32px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
-/* ===== Left section (logo) ===== */
+/* ===== Logo ===== */
 .navbar-left {
   display: flex;
   align-items: center;
@@ -23,50 +33,61 @@
   font-weight: 800;
   letter-spacing: 0.5px;
   color: #e0f2fe;
-  cursor: pointer;
+  text-decoration: none;
   user-select: none;
 }
 
-/* ===== Links container ===== */
+.navbar-logo:hover {
+  opacity: 0.9;
+}
+
+/* ===== Links list ===== */
 .navbar-links {
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
   margin: 0;
   padding: 0;
 }
 
-/* ===== Links ===== */
+/* ===== Nav links ===== */
 .navbar-links li a {
   color: #e5e7eb;
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
+/* Hover */
 .navbar-links li a:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+/* Active link (NavLink) */
+.navbar-links li a.active {
+  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
 }
 
 /* ===== Logout button ===== */
 .logout-btn {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: #ffffff;
 
-  padding: 6px 14px;
-  border-radius: 10px;
+  padding: 8px 16px;
+  border-radius: 12px;
 
   cursor: pointer;
   font-weight: 700;
   font-size: 13px;
 
-  transition: background 0.2s ease, transform 0.1s ease;
+  transition: background 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
 }
 
 .logout-btn:hover {
@@ -77,9 +98,14 @@
   transform: translateY(1px);
 }
 
+.logout-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* ===== Responsive (mobile) ===== */
 @media (max-width: 768px) {
-  .navbar {
+  .navbar-inner {
     padding: 0 16px;
   }
 
@@ -93,11 +119,11 @@
 
   .navbar-links li a {
     font-size: 13px;
-    padding: 6px 8px;
+    padding: 6px 10px;
   }
 
   .logout-btn {
-    padding: 5px 10px;
+    padding: 6px 12px;
     font-size: 12px;
   }
 }

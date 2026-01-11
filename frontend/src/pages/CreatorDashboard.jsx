@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { API_BASE } from "../utils/api";
 import "./CreatorDashboard.css";
 
@@ -8,11 +8,72 @@ export default function CreatorDashboard() {
     caption: "",
     location: "",
   });
+
   const [media, setMedia] = useState(null);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  // Location search states
+  const [locationQuery, setLocationQuery] = useState("");
+  const [locationSuggestions, setLocationSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [isSearchingLocation, setIsSearchingLocation] = useState(false);
+
+  const handleChange = (e) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
+
+  // Keep input query synced with saved location (optional but nice)
+  useEffect(() => {
+    setLocationQuery(form.location);
+  }, []); // run once on mount
+
+  // Debounced location search (OpenStreetMap Nominatim)
+  useEffect(() => {
+    const q = locationQuery.trim();
+
+    // If user is editing the saved location manually
+    setForm((prev) => ({ ...prev, location: locationQuery }));
+
+    if (!q || q.length < 3) {
+      setLocationSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    const t = setTimeout(async () => {
+      try {
+        setIsSearchingLocation(true);
+
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&q=${encodeURIComponent(
+          q
+        )}`;
+
+        const res = await fetch(url, {
+          headers: {
+            Accept: "application/json",
+          },
+        });
+
+        const data = await res.json();
+
+        const suggestions = (data || []).map((item) => ({
+          label: item.display_name,
+          lat: item.lat,
+          lon: item.lon,
+        }));
+
+        setLocationSuggestions(suggestions);
+        setShowSuggestions(true);
+      } catch (e) {
+        setLocationSuggestions([]);
+        setShowSuggestions(false);
+      } finally {
+        setIsSearchingLocation(false);
+      }
+    }, 450);
+
+    return () => clearTimeout(t);
+  }, [locationQuery]);
 
   const handleUpload = async (e) => {
     e.preventDefault();
@@ -46,9 +107,10 @@ export default function CreatorDashboard() {
 
       setStatus("✅ Uploaded successfully!");
       setForm({ title: "", caption: "", location: "" });
+      setLocationQuery("");
+      setLocationSuggestions([]);
+      setShowSuggestions(false);
       setMedia(null);
-      // (Optional) you can navigate to feed after upload
-      // navigate("/feed");
     } catch (err) {
       setStatus("Upload failed. Is backend running?");
     } finally {
@@ -73,7 +135,12 @@ export default function CreatorDashboard() {
           />
 
           <label>Title</label>
-          <input name="title" value={form.title} onChange={handleChange} placeholder="Title..." />
+          <input
+            name="title"
+            value={form.title}
+            onChange={handleChange}
+            placeholder="Title..."
+          />
 
           <label>Caption</label>
           <textarea
@@ -84,13 +151,46 @@ export default function CreatorDashboard() {
             rows={3}
           />
 
+          {/* ✅ Location with autocomplete */}
           <label>Location</label>
-          <input
-            name="location"
-            value={form.location}
-            onChange={handleChange}
-            placeholder="e.g., Birmingham"
-          />
+          <div className="location-wrap">
+            <input
+              value={locationQuery}
+              onChange={(e) => setLocationQuery(e.target.value)}
+              placeholder="Start typing "
+              onFocus={() => {
+                if (locationSuggestions.length > 0) setShowSuggestions(true);
+              }}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+            />
+
+            {isSearchingLocation && (
+              <div className="location-loading">Searching…</div>
+            )}
+
+            {showSuggestions && locationSuggestions.length > 0 && (
+              <div className="location-dropdown">
+                {locationSuggestions.map((s, idx) => (
+                  <button
+                    type="button"
+                    key={idx}
+                    className="location-item"
+                    onClick={() => {
+                      setLocationQuery(s.label);
+                      setForm((prev) => ({ ...prev, location: s.label }));
+                      setShowSuggestions(false);
+                    }}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="location-hint">
+            Tip: choose a suggestion to save the full location name.
+          </div>
 
           <button type="submit" disabled={loading}>
             {loading ? "Uploading..." : "Upload"}

@@ -5,7 +5,11 @@ import upload from "../middleware/uploadMiddleware.js";
 
 const router = express.Router();
 
-/** CREATE POST (creator only) */
+/**
+ * ✅ CREATE POST (creator only)
+ * POST /api/posts
+ * FormData: media, title, caption, location
+ */
 router.post("/", protect, upload.single("media"), async (req, res) => {
   try {
     if (req.user.role !== "creator") {
@@ -25,47 +29,78 @@ router.post("/", protect, upload.single("media"), async (req, res) => {
       mediaType: req.file.mimetype.startsWith("image") ? "image" : "video",
     });
 
-    res.status(201).json(post);
+    return res.status(201).json(post);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return res.status(500).json({ message: err.message });
   }
 });
 
-/** GET FEED (all logged in users) */
+/**
+ * ✅ GET MY POSTS (creator only)
+ * GET /api/posts/mine
+ */
+router.get("/mine", protect, async (req, res) => {
+  try {
+    if (req.user.role !== "creator") {
+      return res.status(403).json({ message: "Only creators can access this" });
+    }
+
+    const posts = await Post.find({ creator: req.user._id })
+      .populate("creator", "name email role")
+      .sort({ createdAt: -1 });
+
+    return res.json(posts);
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
+});
+
+/**
+ * ✅ GET FEED (all logged in users)
+ * GET /api/posts
+ */
 router.get("/", protect, async (req, res) => {
   try {
     const posts = await Post.find()
       .populate("creator", "name email role")
       .sort({ createdAt: -1 });
 
-    res.json(posts);
+    return res.json(posts);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return res.status(500).json({ message: err.message });
   }
 });
 
-/** LIKE / UNLIKE toggle */
+/**
+ * ✅ LIKE / UNLIKE toggle
+ * POST /api/posts/:id/like
+ */
 router.post("/:id/like", protect, async (req, res) => {
   try {
     const post = await Post.findById(req.params.id);
     if (!post) return res.status(404).json({ message: "Post not found" });
 
-    const alreadyLiked = post.likes.some((id) => id.toString() === req.user._id.toString());
+    const userId = req.user._id.toString();
+    const alreadyLiked = post.likes.some((id) => id.toString() === userId);
 
     if (alreadyLiked) {
-      post.likes = post.likes.filter((id) => id.toString() !== req.user._id.toString());
+      post.likes = post.likes.filter((id) => id.toString() !== userId);
     } else {
       post.likes.push(req.user._id);
     }
 
     await post.save();
-    res.json({ likesCount: post.likes.length });
+    return res.json({ likesCount: post.likes.length });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return res.status(500).json({ message: err.message });
   }
 });
 
-/** COMMENT */
+/**
+ * ✅ COMMENT
+ * POST /api/posts/:id/comment
+ * Body: { text }
+ */
 router.post("/:id/comment", protect, async (req, res) => {
   try {
     const { text } = req.body;
@@ -83,9 +118,9 @@ router.post("/:id/comment", protect, async (req, res) => {
     });
 
     await post.save();
-    res.json(post.comments);
+    return res.json(post.comments);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return res.status(500).json({ message: err.message });
   }
 });
 

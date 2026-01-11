@@ -7,6 +7,9 @@ import Register from "./pages/Register";
 import RoleSelect from "./pages/RoleSelect";
 import Feed from "./pages/Feed";
 import CreatorDashboard from "./pages/CreatorDashboard";
+import Profile from "./pages/Profile";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 // import Upload from "./pages/Upload";
 import "./App.css";
 
@@ -28,6 +31,16 @@ function AppContent() {
           <Route path="/register" element={<Register />} />
           <Route path="/feed" element={<Feed />} />
           <Route path="/creator" element={<CreatorDashboard />} />
+         <Route
+  path="/profile"
+  element={
+    <ProtectedRoute role="creator">
+      <Profile />
+    </ProtectedRoute>
+  }
+/>
+
+
           {/* <Route path="/upload" element={<Upload />} /> */}
         </Routes>
       </main>

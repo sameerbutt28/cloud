@@ -1,83 +1,181 @@
+/* ===== Full page background ===== */
 .creator-page {
   min-height: 100vh;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   padding: 40px 16px;
-  background: #0b1220;
+  background: linear-gradient(135deg, #0b1220, #101b33);
 }
 
+/* ===== Card ===== */
 .creator-card {
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
   background: #ffffff;
-  border-radius: 14px;
-  padding: 22px;
-  box-shadow: 0 18px 60px rgba(0,0,0,0.35);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(15, 23, 42, 0.06);
 }
 
+/* ===== Header ===== */
 .creator-card h2 {
   margin: 0 0 6px 0;
   color: #0f172a;
+  font-size: 26px;
+  font-weight: 800;
 }
 
 .sub {
-  margin: 0 0 16px 0;
+  margin-bottom: 16px;
   color: #475569;
   font-size: 14px;
 }
 
+/* ===== Status ===== */
 .status {
   margin: 10px 0 14px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #eef2ff;
   color: #1e3a8a;
   border: 1px solid #c7d2fe;
   font-size: 14px;
 }
 
+/* ===== Form ===== */
 .creator-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .creator-form label {
   font-weight: 700;
   font-size: 13px;
   color: #0f172a;
-  margin-top: 6px;
 }
 
+/* ===== INPUT FIX (IMPORTANT) ===== */
 .creator-form input,
 .creator-form textarea {
   width: 100%;
-  padding: 12px;
-  border-radius: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
   border: 1px solid #cbd5e1;
-  outline: none;
+
+  /* 🔥 FIX HERE */
+  background-color: #ffffff;
+  color: #0f172a;
+
   font-size: 14px;
+  outline: none;
 }
 
+/* Placeholder color */
+.creator-form input::placeholder,
+.creator-form textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* Focus state */
 .creator-form input:focus,
 .creator-form textarea:focus {
   border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-.creator-form button {
-  margin-top: 8px;
-  padding: 12px;
-  border: 0;
-  border-radius: 12px;
-  background: #2563eb;
-  color: white;
-  font-weight: 800;
+/* Textarea */
+.creator-form textarea {
+  resize: none;
+}
+
+/* ===== File input ===== */
+.creator-form input[type="file"] {
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px dashed #cbd5e1;
   cursor: pointer;
+}
+
+/* ===== Location autocomplete ===== */
+.location-wrap {
+  position: relative;
+}
+
+.location-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #0f172a;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+  z-index: 50;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.location-item {
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  color: #e5e7eb;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: left;
+}
+
+.location-item:hover {
+  background: rgba(37, 99, 235, 0.25);
+}
+
+.location-loading {
+  font-size: 12px;
+  color: #64748b;
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+
+.location-hint {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: -6px;
+}
+
+/* ===== Button ===== */
+.creator-form button {
+  margin-top: 6px;
+  padding: 12px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.creator-form button:hover {
+  opacity: 0.95;
 }
 
 .creator-form button:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+/* ===== Mobile ===== */
+@media (max-width: 480px) {
+  .creator-card {
+    padding: 18px;
+  }
+
+  .creator-card h2 {
+    font-size: 22px;
+  }
 }

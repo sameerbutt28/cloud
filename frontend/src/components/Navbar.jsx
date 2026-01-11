@@ -18,26 +18,40 @@ export default function Navbar() {
       </div>
 
       <ul className="navbar-links">
-        {/* If NOT logged in */}
+        {/* NOT LOGGED IN */}
         {!user && (
           <>
-            <li><Link to="/">Home</Link></li>
-            <li><Link to="/login">Login</Link></li>
-            <li><Link to="/register">Register</Link></li>
+            <li>
+              <Link to="/">Home</Link>
+            </li>
+            <li>
+              <Link to="/login">Login</Link>
+            </li>
+            <li>
+              <Link to="/register">Register</Link>
+            </li>
           </>
         )}
 
-        {/* If logged in */}
+        {/* LOGGED IN */}
         {user && (
           <>
-            {/* Role based link */}
+            {/* ROLE BASED LINKS */}
             {user.role === "creator" ? (
-              <li><Link to="/creator">Creator Dashboard</Link></li>
+              <>
+                <li>
+                  <Link to="/creator">Creator Dashboard</Link>
+                </li>
+                <li>
+                  <Link to="/profile">Profile</Link>
+                </li>
+              </>
             ) : (
-              <li><Link to="/feed">Feed</Link></li>
+              <li>
+                <Link to="/feed">Feed</Link>
+              </li>
             )}
 
-            {/* <li><Link to="/profile">Profile</Link></li> */}
             <li>
               <button className="logout-btn" onClick={handleLogout}>
                 Logout
