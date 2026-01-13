@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_BASE } from "../utils/api";
 import "./Register.css";
 
 export default function Register() {
@@ -13,7 +14,7 @@ export default function Register() {
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [status, setStatus] = useState({ type: "", message: "" }); // success | error
+  const [status, setStatus] = useState({ type: "", message: "" });
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -27,32 +28,36 @@ export default function Register() {
     setStatus({ type: "", message: "" });
 
     try {
-      const res = await fetch("http://localhost:5000/api/auth/register", {
+      const res = await fetch(`${API_BASE}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setStatus({ type: "error", message: data.message || "Registration failed" });
-        setLoading(false);
+        setStatus({
+          type: "error",
+          message: data?.message || data?.error || "Registration failed",
+        });
         return;
       }
 
+      // expected response: { token, user }
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       setStatus({ type: "success", message: "Account created. Redirecting..." });
 
-      if (data.user.role === "creator") {
-        navigate("/creator");
-      } else {
-        navigate("/feed");
-      }
+      if (data.user?.role === "creator") navigate("/creator");
+      else navigate("/feed");
     } catch (err) {
-      setStatus({ type: "error", message: "Registration failed. Check backend is running." });
+      setStatus({
+        type: "error",
+        message:
+          "Registration failed. Check API base URL (.env) and backend deployment.",
+      });
     } finally {
       setLoading(false);
     }
@@ -77,7 +82,6 @@ export default function Register() {
             <label>Name</label>
             <input
               name="name"
-              // placeholder="Sameer Butt"
               required
               value={formData.name}
               onChange={handleChange}
@@ -90,7 +94,6 @@ export default function Register() {
             <input
               name="email"
               type="email"
-              // placeholder="sameer@test.com"
               required
               value={formData.email}
               onChange={handleChange}
@@ -106,6 +109,7 @@ export default function Register() {
                 type={showPassword ? "text" : "password"}
                 placeholder="Minimum 6 characters"
                 required
+                minLength={6}
                 value={formData.password}
                 onChange={handleChange}
                 autoComplete="new-password"

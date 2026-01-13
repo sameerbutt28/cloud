@@ -13,7 +13,7 @@ export default function Profile() {
     const load = async () => {
       try {
         // only creator should call this endpoint
-        const res = await fetch(`${API_BASE}/api/posts/mine`, {
+        const res = await fetch(`${API_BASE}/posts/mine`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
@@ -83,7 +83,7 @@ export default function Profile() {
                 {p.mediaType === "image" ? (
                   <img
                     className="post-media"
-                    src={`${API_BASE}${p.mediaUrl}`}
+src={p.mediaUrl}
                     alt={p.title}
                   />
                 ) : (

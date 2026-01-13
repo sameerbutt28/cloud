@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_BASE } from "../utils/api";
 import "./Login.css";
 
 export default function Login() {
@@ -7,7 +8,7 @@ export default function Login() {
 
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
-  const [status, setStatus] = useState({ type: "", message: "" }); // success | error
+  const [status, setStatus] = useState({ type: "", message: "" });
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -21,17 +22,19 @@ export default function Login() {
     setStatus({ type: "", message: "" });
 
     try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
+      const res = await fetch(`${API_BASE}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setStatus({ type: "error", message: data.message || "Login failed" });
-        setLoading(false);
+        setStatus({
+          type: "error",
+          message: data?.message || data?.error || "Login failed",
+        });
         return;
       }
 
@@ -40,13 +43,13 @@ export default function Login() {
 
       setStatus({ type: "success", message: "Login successful. Redirecting..." });
 
-      if (data.user.role === "creator") {
-        navigate("/creator");
-      } else {
-        navigate("/feed");
-      }
+      if (data.user?.role === "creator") navigate("/creator");
+      else navigate("/feed");
     } catch (err) {
-      setStatus({ type: "error", message: "Login failed. Check backend is running." });
+      setStatus({
+        type: "error",
+        message: "Login failed. Check your API base URL (.env) and backend deployment.",
+      });
     } finally {
       setLoading(false);
     }
@@ -72,7 +75,6 @@ export default function Login() {
             <input
               name="email"
               type="email"
-              placeholder="sameer@test.com"
               required
               value={formData.email}
               onChange={handleChange}
@@ -86,7 +88,6 @@ export default function Login() {
               <input
                 name="password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
                 required
                 value={formData.password}
                 onChange={handleChange}

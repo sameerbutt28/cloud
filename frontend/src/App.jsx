@@ -1,24 +1,31 @@
-
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import RoleSelect from "./pages/RoleSelect";
-import Feed from "./pages/Feed";
-import CreatorDashboard from "./pages/CreatorDashboard";
-import Profile from "./pages/Profile";
-import ProtectedRoute from "./components/ProtectedRoute";
-
-// import Upload from "./pages/Upload";
-import "./App.css";
-
-function AppContent() {
+  export default function AppContent() {
   const location = useLocation();
+
+  // ✅ ADD THIS: Auto-fix broken image URLs on page load
+  useEffect(() => {
+    const fixBrokenImageUrls = () => {
+      document.querySelectorAll('img').forEach(img => {
+        const src = img.src;
+        // Fix the concatenated URL issue
+        if (src.includes('fncloudmedia1768229424.azurewebsites.net/apihttps://')) {
+          const fixedUrl = src.replace('https://fncloudmedia1768229424.azurewebsites.net/api', '');
+          img.src = fixedUrl;
+          console.log('Auto-fixed image URL:', fixedUrl);
+        }
+      });
+    };
+
+    // Run on initial load
+    fixBrokenImageUrls();
+    
+    // Run every 2 seconds to catch dynamically loaded images
+    const interval = setInterval(fixBrokenImageUrls, 2000);
+    
+    return () => clearInterval(interval);
+  }, [location.pathname]); // Re-run when route changes
 
   // Routes where navbar/footer should NOT appear
   const noNavbarRoutes = ["/", "/login", "/register"];
-
   const hideNavbar = noNavbarRoutes.includes(location.pathname);
 
   return (
@@ -31,93 +38,17 @@ function AppContent() {
           <Route path="/register" element={<Register />} />
           <Route path="/feed" element={<Feed />} />
           <Route path="/creator" element={<CreatorDashboard />} />
-         <Route
-  path="/profile"
-  element={
-    <ProtectedRoute role="creator">
-      <Profile />
-    </ProtectedRoute>
-  }
-/>
-
-
-          {/* <Route path="/upload" element={<Upload />} /> */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute role="creator">
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </main>
       {!hideNavbar && <Footer />}
     </div>
   );
 }
-
-function App() {
-  return (
-    <Router>
-      <AppContent />
-    </Router>
-  );
-}
-
-export default App;
-
-
-
-
-
-
-
-
-
-
-
-
-// SIGNUP LOGIN WORKING CODE
-
-
-// import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
-// import Navbar from "./components/Navbar";
-// import Footer from "./components/Footer";
-// import Login from "./pages/Login";
-// import Register from "./pages/Register";
-// import RoleSelect from "./pages/RoleSelect";
-// import Feed from "./pages/Feed";
-// import CreatorDashboard from "./pages/CreatorDashboard";
-// import Upload from "./pages/Upload";
-// import "./App.css";
-
-// function AppContent() {
-//   const location = useLocation();
-
-//   // Routes where navbar/footer should NOT appear
-//   const noNavbarRoutes = ["/", "/login", "/register"];
-
-//   const hideNavbar = noNavbarRoutes.includes(location.pathname);
-
-//   return (
-//     <div className="app-container">
-//       {!hideNavbar && <Navbar />}
-//       <main className="content">
-//         <Routes>
-          
-//           <Route path="/" element={<RoleSelect />} />
-//           <Route path="/login" element={<Login />} />
-//           <Route path="/register" element={<Register />} />
-//           <Route path="/feed" element={<Feed />} />
-//           <Route path="/creator" element={<CreatorDashboard />} />
-//           <Route path="/upload" element={<Upload />} />
-//         </Routes>
-//       </main>
-//       {!hideNavbar && <Footer />}
-//     </div>
-//   );
-// }
-
-// function App() {
-//   return (
-//     <Router>
-//       <AppContent />
-//     </Router>
-//   );
-// }
-
-// export default App;
-  
