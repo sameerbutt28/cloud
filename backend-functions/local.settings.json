@@ -1,0 +1,20 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    
+    "MONGO_URI": "mongodb+srv://buttopit001_db_user:BwvuxXASdqDwIhx5@cluster0.qxkyfjg.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0",
+    "MONGO_DB_NAME": "cloudmedia",
+    
+    "JWT_SECRET": "my_super_secret_cloudmedia_key_12345",
+    
+    "AZURE_STORAGE_ACCOUNT_NAME": "sameer1768228960",
+    "AZURE_STORAGE_ACCOUNT_KEY": "AzqxL0YuaD1lE2SrwgwiA8+3nQAzreTug/MoyipebHSjJiGKxVoJejekgfSTf5Kh7oYm8tjnf7I4+AStx7Yknw==",
+    
+    "BLOB_CONTAINER_NAME": "media"
+  },
+  "Host": {
+    "CORS": "*",
+    "CORSCredentials": false
+  }
+}
